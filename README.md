@@ -4,13 +4,13 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Comprehensive benchmark study comparing State Space Models (Mamba), Transformers, and Recurrent Neural Networks for network intrusion detection across multiple datasets.**
+> **Comprehensive benchmark study comparing State Space Models (Mamba) and Recurrent Neural Networks for network intrusion detection across multiple datasets.**
 
 ---
 
 ## 🎯 Overview
 
-This repository provides a **rigorous, fair, and reproducible** benchmark comparing **6 sequence-modeling architectures** for Network Intrusion Detection Systems (NIDS), evaluated across **3 standard datasets** with **5 random seeds** and full statistical significance testing.
+This repository provides a **rigorous, fair, and reproducible** benchmark comparing **4 sequence-modeling architectures** for Network Intrusion Detection Systems (NIDS), evaluated across **3 standard datasets** with **5 random seeds** and full statistical significance testing.
 
 ### Models Compared
 
@@ -19,9 +19,7 @@ This repository provides a **rigorous, fair, and reproducible** benchmark compar
 | **Mamba (SSM)** | State Space Model | Selective scan, linear-time sequence modeling |
 | **LSTM** | Recurrent | Gated memory cells |
 | **GRU** | Recurrent | Gated recurrent unit (simplified LSTM) |
-| **Transformer** | Attention-based | Multi-head self-attention |
 | **CNN-LSTM** | Hybrid | 1D-CNN local features + LSTM temporal |
-| **TCN** | Convolutional | Dilated causal convolutions |
 
 ### Datasets
 
@@ -75,7 +73,7 @@ python run_benchmark.py
 python run_benchmark.py --datasets CICIDS2017 --models Mamba LSTM --seeds 42 --quick
 
 # Specific configuration
-python run_benchmark.py --datasets CICIDS2017 UNSW-NB15 --models Mamba LSTM GRU Transformer --seeds 42 123 456
+python run_benchmark.py --datasets CICIDS2017 UNSW-NB15 --models Mamba LSTM GRU CNN-LSTM --seeds 42 123 456
 ```
 
 ### Generate Publication Tables
@@ -93,7 +91,7 @@ mamba-threat-intel/
 ├── models/
 │   ├── mamba_backbone.py       # Mamba SSM (pure PyTorch S6 implementation)
 │   ├── tabular_models.py       # MambaClassifier + LSTMClassifier
-│   └── benchmark_models.py     # GRU, Transformer, CNN-LSTM, TCN + model registry
+│   └── benchmark_models.py     # GRU, CNN-LSTM + model registry
 │
 ├── datasets/
 │   ├── cicids2017_loader.py    # CICIDS2017 loader (lazy windowing, temporal split)
@@ -101,18 +99,16 @@ mamba-threat-intel/
 │   ├── cicids2018_loader.py    # CIC-IDS2018 loader
 │   └── dataset_factory.py     # Unified dataset factory
 │
+├── utils/
+│   ├── reproducibility.py      # Seed setting, system info logging
+│   └── config_loader.py        # YAML config loader
+│
 ├── configs/
 │   └── experiment.yaml         # Single source of truth for all hyperparameters
 │
 ├── run_benchmark.py            # Main benchmark runner (single entry point)
 ├── evaluate.py                 # Evaluation metrics, efficiency, statistical tests
 ├── generate_tables.py          # Publication table generator
-├── verify_benchmark.py         # Verification script
-│
-├── utils/
-│   ├── reproducibility.py      # Seed setting, system info logging
-│   ├── config_loader.py        # YAML config loader
-│   └── metrics.py              # Classification metrics
 │
 └── outputs/
     └── benchmark_results/      # All experiment results (JSON)
@@ -156,7 +152,7 @@ All hyperparameters are controlled from a single file: [`configs/experiment.yaml
 
 ```yaml
 datasets: [CICIDS2017, UNSW-NB15, CIC-IDS2018]
-models: [Mamba, LSTM, GRU, Transformer, CNN-LSTM, TCN]
+models: [Mamba, LSTM, GRU, CNN-LSTM]
 seeds: [42, 123, 456, 789, 1024]
 
 dataset:

@@ -7,7 +7,7 @@ services:
   benchmark:
     build: .
     container_name: ids-benchmark
-    
+
     # GPU access (requires NVIDIA Container Toolkit on host)
     deploy:
       resources:
@@ -15,29 +15,17 @@ services:
           devices:
             - driver: nvidia
               count: 1
-              capabilities: [gpu]
-    
+              capabilities: [ gpu ]
+
     environment:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-    
+
     # Mount data and outputs so they persist on host
     volumes:
-      - ./data/raw:/app/data/raw:ro          # Dataset CSVs (read-only)
-      - ./data/processed:/app/data/processed  # Processed cache
-      - ./outputs:/app/outputs                # Results & checkpoints
-    
+      - ./data/raw:/app/data/raw:ro # Dataset CSVs (read-only)
+      - ./data/processed:/app/data/processed # Processed cache
+      - ./outputs:/app/outputs # Results & checkpoints
+
     # Default command — override with: docker compose run benchmark python <script.py>
-    command: ["python", "-u", "run_benchmark.py"]
-  
-  # Optional: Streamlit dashboard
-  dashboard:
-    build: .
-    container_name: ids-dashboard
-    ports:
-      - "8501:8501"
-    volumes:
-      - ./outputs:/app/outputs:ro
-    command: ["python", "-m", "streamlit", "run", "dashboard/app.py", "--server.address", "0.0.0.0"]
-    profiles:
-      - dashboard
+    command: [ "python", "-u", "run_benchmark.py" ]

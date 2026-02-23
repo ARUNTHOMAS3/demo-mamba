@@ -30,27 +30,13 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY configs/ configs/
 COPY datasets/ datasets/
 COPY models/ models/
-COPY preprocess/ preprocess/
-COPY scripts/ scripts/
-COPY train/ train/
 COPY utils/ utils/
-COPY dashboard/ dashboard/
 COPY evaluate.py .
 COPY generate_tables.py .
 COPY run_benchmark.py .
-COPY kaggle_dual_gpu.py .
-COPY colab_benchmark.py .
-COPY streaming_eval.py .
-COPY benchmark_system.py .
-COPY real_bridge.py .
-COPY run_experiment_pipeline.py .
-COPY verify_benchmark.py .
 
 # Create directories for data and outputs
 RUN mkdir -p data/raw data/processed outputs/benchmark_results outputs/checkpoints
-
-# Expose Streamlit dashboard port
-EXPOSE 8501
 
 # Default: run the benchmark
 CMD ["python", "-u", "run_benchmark.py"]

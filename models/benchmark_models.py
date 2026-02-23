@@ -9,15 +9,11 @@ Models:
     1. MambaClassifier   - State Space Model (from tabular_models.py)
     2. LSTMClassifier    - Long Short-Term Memory (from tabular_models.py)
     3. GRUClassifier     - Gated Recurrent Unit
-    4. TransformerClassifier - Multi-Head Self-Attention Encoder
-    5. CNNLSTMClassifier - 1D-CNN + LSTM Hybrid
-    6. TCNClassifier     - Temporal Convolutional Network (Dilated Causal Conv)
+    4. CNNLSTMClassifier - 1D-CNN + LSTM Hybrid
 """
 
-import math
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 from models.tabular_models import MambaClassifier, LSTMClassifier
 
@@ -46,60 +42,6 @@ class GRUClassifier(nn.Module):
         out = self.proj(out)
         out = self.norm(out)
         return self.head(out[:, -1, :])
-
-
-# ============================================================
-# Transformer Classifier
-# ============================================================
-class PositionalEncoding(nn.Module):
-    """Standard sinusoidal positional encoding."""
-    def __init__(self, d_model, max_len=1000, dropout=0.1):
-        super().__init__()
-        self.dropout = nn.Dropout(p=dropout)
-        pe = torch.zeros(max_len, d_model)
-        position = torch.arange(0, max_len, dtype=torch.float).unsqueeze(1)
-        div_term = torch.exp(torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model))
-        pe[:, 0::2] = torch.sin(position * div_term)
-        pe[:, 1::2] = torch.cos(position * div_term)
-        pe = pe.unsqueeze(0)  # (1, max_len, d_model)
-        self.register_buffer('pe', pe)
-    
-    def forward(self, x):
-        # x: (batch, seq_len, d_model)
-        x = x + self.pe[:, :x.size(1), :]
-        return self.dropout(x)
-
-
-class TransformerClassifier(nn.Module):
-    def __init__(self, input_dim, d_model=128, n_layers=2, nhead=4, dropout=0.1):
-        super().__init__()
-        self.embedding = nn.Linear(input_dim, d_model)
-        self.pos_encoder = PositionalEncoding(d_model, dropout=dropout)
-        
-        encoder_layer = nn.TransformerEncoderLayer(
-            d_model=d_model,
-            nhead=nhead,
-            dim_feedforward=d_model * 4,
-            dropout=dropout,
-            batch_first=True,
-            activation='gelu'
-        )
-        self.transformer = nn.TransformerEncoder(encoder_layer, num_layers=n_layers)
-        self.norm = nn.LayerNorm(d_model)
-        self.head = nn.Linear(d_model, 1)
-    
-    def forward(self, x):
-        # x: (batch, seq_len, features)
-        x = self.embedding(x)
-        x = self.pos_encoder(x)
-        
-        # Create causal mask for autoregressive processing
-        seq_len = x.size(1)
-        causal_mask = nn.Transformer.generate_square_subsequent_mask(seq_len).to(x.device)
-        
-        out = self.transformer(x, mask=causal_mask)
-        out = self.norm(out)
-        return self.head(out[:, -1, :])  # Classify based on last token
 
 
 # ============================================================
@@ -139,91 +81,13 @@ class CNNLSTMClassifier(nn.Module):
 
 
 # ============================================================
-# TCN (Temporal Convolutional Network) Classifier
-# ============================================================
-class CausalConv1d(nn.Module):
-    """Causal (left-padded) 1D convolution."""
-    def __init__(self, in_channels, out_channels, kernel_size, dilation=1):
-        super().__init__()
-        self.padding = (kernel_size - 1) * dilation
-        self.conv = nn.Conv1d(
-            in_channels, out_channels,
-            kernel_size=kernel_size,
-            dilation=dilation,
-            padding=self.padding
-        )
-    
-    def forward(self, x):
-        # x: (batch, channels, seq_len)
-        out = self.conv(x)
-        # Remove future padding (keep only causal part)
-        if self.padding > 0:
-            out = out[:, :, :-self.padding]
-        return out
-
-
-class TCNBlock(nn.Module):
-    """Single TCN residual block with two dilated causal convolutions."""
-    def __init__(self, in_channels, out_channels, kernel_size=3, dilation=1, dropout=0.1):
-        super().__init__()
-        self.conv1 = CausalConv1d(in_channels, out_channels, kernel_size, dilation)
-        self.conv2 = CausalConv1d(out_channels, out_channels, kernel_size, dilation)
-        self.norm1 = nn.BatchNorm1d(out_channels)
-        self.norm2 = nn.BatchNorm1d(out_channels)
-        self.act = nn.GELU()
-        self.dropout = nn.Dropout(dropout)
-        
-        # Residual connection
-        self.residual = nn.Conv1d(in_channels, out_channels, 1) if in_channels != out_channels else nn.Identity()
-    
-    def forward(self, x):
-        # x: (batch, channels, seq_len)
-        res = self.residual(x)
-        out = self.dropout(self.act(self.norm1(self.conv1(x))))
-        out = self.dropout(self.act(self.norm2(self.conv2(out))))
-        return out + res
-
-
-class TCNClassifier(nn.Module):
-    """Temporal Convolutional Network with exponentially dilated causal convolutions."""
-    def __init__(self, input_dim, d_model=128, n_layers=2, kernel_size=3, dropout=0.1):
-        super().__init__()
-        self.embedding = nn.Linear(input_dim, d_model)
-        
-        # Stack TCN blocks with exponentially increasing dilation
-        # Use n_layers+2 to compensate for fewer params per block vs Mamba
-        n_tcn_layers = n_layers + 2
-        layers = []
-        for i in range(n_tcn_layers):
-            dilation = 2 ** i
-            layers.append(TCNBlock(d_model, d_model, kernel_size, dilation, dropout))
-        self.tcn = nn.Sequential(*layers)
-        
-        self.proj = nn.Linear(d_model, d_model)  # Extra projection for capacity
-        self.norm = nn.LayerNorm(d_model)
-        self.head = nn.Linear(d_model, 1)
-    
-    def forward(self, x):
-        # x: (batch, seq_len, features)
-        x = self.embedding(x)
-        x = x.transpose(1, 2)  # (batch, d_model, seq_len) for Conv1d
-        x = self.tcn(x)
-        x = x.transpose(1, 2)  # Back to (batch, seq_len, d_model)
-        x = self.proj(x)
-        x = self.norm(x)
-        return self.head(x[:, -1, :])  # Classify based on last timestep
-
-
-# ============================================================
 # Model Registry
 # ============================================================
 MODEL_REGISTRY = {
     'Mamba': MambaClassifier,
     'LSTM': LSTMClassifier,
     'GRU': GRUClassifier,
-    'Transformer': TransformerClassifier,
     'CNN-LSTM': CNNLSTMClassifier,
-    'TCN': TCNClassifier,
 }
 
 

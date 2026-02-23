@@ -41,24 +41,20 @@ from utils.reproducibility import set_seeds
 # Per-model learning rate multipliers — sensitive architectures need lower LR
 MODEL_LR_SCALE = {
     'Mamba': 0.3,        # SSM is sensitive to large updates
-    'Transformer': 0.3,  # Self-attention gradients can explode
     'CNN-LSTM': 0.5,     # Hybrid arch needs moderate LR
-    'TCN': 0.5,          # Dilated convs can be unstable
     'LSTM': 1.0,         # Stable at full LR
     'GRU': 1.0,          # Stable at full LR
 }
 
 GRAD_CLIP_NORM = {
     'Mamba': 0.5,
-    'Transformer': 0.5,
     'CNN-LSTM': 0.5,
-    'TCN': 1.0,
     'LSTM': 1.0,
     'GRU': 0.5,          # GRU was unstable, tighter clipping
 }
 
-# Only models that need warmup get it (LSTM/GRU are stable without it)
-WARMUP_MODELS = {'Mamba', 'Transformer'}
+# Only Mamba needs warmup (LSTM/GRU/CNN-LSTM are stable without it)
+WARMUP_MODELS = {'Mamba'}
 WARMUP_EPOCHS = 3
 
 
