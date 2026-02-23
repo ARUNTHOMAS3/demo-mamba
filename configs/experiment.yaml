@@ -8,7 +8,6 @@
 datasets:
   - CICIDS2017
   - UNSW-NB15
-  - CIC-IDS2018
 
 # Models to compare (4 core models — sufficient for publication)
 models:

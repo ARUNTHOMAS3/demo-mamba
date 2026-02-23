@@ -5,7 +5,6 @@ Centralizes dataset selection logic for the benchmark runner.
 
 from datasets.cicids2017_loader import CICIDS2017Dataset
 from datasets.unswnb15_loader import UNSWNB15Dataset
-from datasets.cicids2018_loader import CICIDS2018Dataset
 
 
 DATASET_REGISTRY = {
@@ -18,11 +17,6 @@ DATASET_REGISTRY = {
         'class': UNSWNB15Dataset,
         'root_dir': 'data/raw/UNSW-NB15',
         'description': 'UNSW-NB15 Network Intrusion Dataset',
-    },
-    'CIC-IDS2018': {
-        'class': CICIDS2018Dataset,
-        'root_dir': 'data/raw/CIC-IDS2018',
-        'description': 'Canadian Institute for Cybersecurity IDS 2018',
     },
 }
 

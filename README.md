@@ -10,7 +10,7 @@
 
 ## 🎯 Overview
 
-This repository provides a **rigorous, fair, and reproducible** benchmark comparing **4 sequence-modeling architectures** for Network Intrusion Detection Systems (NIDS), evaluated across **3 standard datasets** with **5 random seeds** and full statistical significance testing.
+This repository provides a **rigorous, fair, and reproducible** benchmark comparing **4 sequence-modeling architectures** for Network Intrusion Detection Systems (NIDS), evaluated across **2 standard datasets** with **5 random seeds** and full statistical significance testing.
 
 ### Models Compared
 
@@ -27,7 +27,6 @@ This repository provides a **rigorous, fair, and reproducible** benchmark compar
 |---------|------|---------|----------|--------------|
 | CICIDS2017 | 2017 | ~2.8M | 77 | DDoS, PortScan, Bot, etc. |
 | UNSW-NB15 | 2015 | ~2.5M | 49 | Fuzzers, Exploits, DoS, etc. |
-| CIC-IDS2018 | 2018 | ~16M | 80 | Brute Force, DoS, Botnet, etc. |
 
 ### Key Contributions
 
@@ -61,7 +60,6 @@ Download datasets into `data/raw/`:
 |---------|----------|
 | CICIDS2017 | [UNB Website](https://www.unb.ca/cic/datasets/ids-2017.html) → `data/raw/CICIDS2017/` |
 | UNSW-NB15 | [UNSW Website](https://research.unsw.edu.au/projects/unsw-nb15-dataset) → `data/raw/UNSW-NB15/` |
-| CIC-IDS2018 | `aws s3 sync --no-sign-request --region ap-south-1 "s3://cse-cic-ids2018/Processed Traffic Data for ML Algorithms/" data/raw/CIC-IDS2018/ --exclude "*" --include "*.csv"` |
 
 ### Run Benchmark
 
@@ -96,7 +94,6 @@ mamba-threat-intel/
 ├── datasets/
 │   ├── cicids2017_loader.py    # CICIDS2017 loader (lazy windowing, temporal split)
 │   ├── unswnb15_loader.py      # UNSW-NB15 loader
-│   ├── cicids2018_loader.py    # CIC-IDS2018 loader
 │   └── dataset_factory.py     # Unified dataset factory
 │
 ├── utils/
@@ -151,7 +148,7 @@ All models are compared under **strictly identical conditions**:
 All hyperparameters are controlled from a single file: [`configs/experiment.yaml`](configs/experiment.yaml)
 
 ```yaml
-datasets: [CICIDS2017, UNSW-NB15, CIC-IDS2018]
+datasets: [CICIDS2017, UNSW-NB15]
 models: [Mamba, LSTM, GRU, CNN-LSTM]
 seeds: [42, 123, 456, 789, 1024]
 
