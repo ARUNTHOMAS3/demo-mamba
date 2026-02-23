@@ -42,14 +42,8 @@ This repository provides a **rigorous, fair, and reproducible** benchmark compar
 ### Installation
 
 ```bash
-git clone https://github.com/yourusername/mamba-threat-intel.git
-cd mamba-threat-intel
-
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1  # Windows
-# source .venv/bin/activate    # Linux/Mac
-
-pip install -r requirements.txt
+git clone https://github.com/ARUNTHOMAS3/demo-mamba.git
+cd demo-mamba
 ```
 
 ### Dataset Setup
@@ -61,23 +55,21 @@ Download datasets into `data/raw/`:
 | CICIDS2017 | [UNB Website](https://www.unb.ca/cic/datasets/ids-2017.html) → `data/raw/CICIDS2017/` |
 | UNSW-NB15 | [UNSW Website](https://research.unsw.edu.au/projects/unsw-nb15-dataset) → `data/raw/UNSW-NB15/` |
 
-### Run Benchmark
+### Run Benchmark (Docker)
 
 ```bash
-# Full benchmark (all datasets, all models, 5 seeds)
-python run_benchmark.py
+# Build and run with Docker Compose (recommended)
+docker compose up
 
-# Quick test (single dataset, 2 models, 1 seed)
-python run_benchmark.py --datasets CICIDS2017 --models Mamba LSTM --seeds 42 --quick
-
-# Specific configuration
-python run_benchmark.py --datasets CICIDS2017 UNSW-NB15 --models Mamba LSTM GRU CNN-LSTM --seeds 42 123 456
+# Or run directly with docker
+docker build -t ids-benchmark .
+docker run --gpus all -v ./data/raw:/app/data/raw:ro -v ./outputs:/app/outputs ids-benchmark
 ```
 
 ### Generate Publication Tables
 
 ```bash
-python generate_tables.py
+docker compose run benchmark python generate_tables.py
 ```
 
 ---
