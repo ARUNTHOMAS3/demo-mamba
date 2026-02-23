@@ -1,0 +1,56 @@
+# Virtual environments
+.venv/
+.venv312/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Data (mounted as volume at runtime)
+data/
+
+# Outputs (mounted as volume at runtime)
+outputs/
+
+# Model checkpoints
+*.pt
+*.pkl
+*.npz
+*.joblib
+
+# Git
+.git/
+.gitignore
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Gemini agent artifacts
+.gemini/
+.agent/
+
+# Docker files (don't include themselves)
+Dockerfile
+docker-compose.yml
+docker_run.sh
+
+# Docs
+*.md
+download.txt

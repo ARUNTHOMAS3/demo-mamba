@@ -1,0 +1,51 @@
+# ============================================================
+# .gitignore — IDS Benchmark Project
+# Only track essential source code and configs
+# ============================================================
+
+# ----- Virtual environments -----
+.venv/
+.venv312/
+venv/
+env/
+
+# ----- Python cache -----
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+
+# ----- Data files (too large for GitHub) -----
+data/
+*.csv
+
+# ----- Model outputs, checkpoints & results -----
+outputs/
+*.pt
+*.pkl
+*.npz
+*.joblib
+
+# ----- IDE / Editor -----
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ----- OS files -----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----- Jupyter -----
+.ipynb_checkpoints/
+
+# ----- Logs -----
+*.log
+
+# ----- Gemini / Agent artifacts -----
+.gemini/
+.agent/
+
+# ----- Misc -----
+download.txt
